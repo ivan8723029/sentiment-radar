@@ -11,22 +11,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: 取得專案程式碼
-      uses: actions/checkout@v3
+      - name: 取得專案程式碼
+        uses: actions/checkout@v4  # 【優化 1】升級至 v4，解決舊版 Node.js 棄用警告
 
-    - name: 設定 Python 環境
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.10'
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5  # 【優化 2】升級至 v5，支援最新環境規範
+        with:
+          python-version: '3.10'
+          cache: 'pip'  # 【優化 3】加入 pip 快取機制。未來執行時若 requirements.txt 沒變，會直接讀取快取，將總執行時間大幅縮短。
 
-    - name: 安裝 requirements.txt 中的套件
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
+      - name: 安裝 requirements.txt 中的套件
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-    - name: 執行 ETF 報價主程式
-      env:
-        # 這裡會去讀取你存在 Settings -> Secrets 裡面的保險箱密碼
-        TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-        TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-      run: python daily_etf_report.py
+      - name: 執行 ETF 報價主程式
+        env:
+          # 這裡會去讀取你存在 Settings -> Secrets 裡面的保險箱密碼
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python daily_etf_report.py
