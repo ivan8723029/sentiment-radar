@@ -1,0 +1,32 @@
+name: War God ETF Daily Report
+
+on:
+  schedule:
+    # 台灣時間早上 8 點 = UTC 時間凌晨 0 點
+    - cron: '0 0 * * 1-5'
+  workflow_dispatch: # 這是手動觸發的開關
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 取得專案程式碼
+      uses: actions/checkout@v3
+
+    - name: 設定 Python 環境
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: 安裝 requirements.txt 中的套件
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: 執行 ETF 報價主程式
+      env:
+        # 這裡會去讀取你存在 Settings -> Secrets 裡面的保險箱密碼
+        TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      run: python daily_etf_report.py
